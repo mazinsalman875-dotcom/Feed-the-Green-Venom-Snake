@@ -305,5 +305,106 @@ document.addEventListener('keydown',e=>{
 });
 loadSave();resetGame();renderShop();updateStats();
 </script>
+  
+</script>
+
+<!-- GREENVENOM SECRET ADMIN PANEL -->
+<style>
+#gvAdmin{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#020b05;
+  color:#39ff14;
+  font-family:Arial,sans-serif;
+  padding:25px;
+  overflow:auto;
+  text-align:center;
+}
+#gvAdmin button{
+  background:#39ff14;
+  color:#001500;
+  border:0;
+  border-radius:8px;
+  padding:12px 18px;
+  margin:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#gvAdmin input{
+  padding:12px;
+  border:2px solid #39ff14;
+  border-radius:8px;
+  background:#061407;
+  color:white;
+}
+.gvCard{
+  border:1px solid #39ff14;
+  border-radius:12px;
+  padding:18px;
+  margin:15px auto;
+  max-width:400px;
+}
+</style>
+
+<div id="gvAdmin">
+  <h1>🐍 GREENVENOM ADMIN</h1>
+  <div id="gvLogin">
+    <h2>Admin Login</h2>
+    <input id="gvPassword" type="password" placeholder="Admin password">
+    <br>
+    <button onclick="gvLogin()">LOGIN</button>
+    <p id="gvMessage"></p>
+  </div>
+
+  <div id="gvDashboard" style="display:none">
+    <h2>Welcome, GreenVenom!</h2>
+
+    <div class="gvCard">
+      <h3>Game Controls</h3>
+      <button onclick="score=0;updateStats()">Reset Score</button>
+      <button onclick="resetGame();startGame()">Restart Game</button>
+    </div>
+
+    <div class="gvCard">
+      <h3>Gem Controls</h3>
+      <button onclick="wallet+=100;save();updateStats()">Give 100 Gems</button>
+      <button onclick="wallet+=1000;save();updateStats()">Give 1000 Gems</button>
+    </div>
+
+    <div class="gvCard">
+      <h3>Admin</h3>
+      <button onclick="document.getElementById('gvAdmin').style.display='none'">CLOSE PANEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let gvKeys=[];
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey && e.key.toLowerCase()==='g'){
+    gvKeys=['g'];
+    return;
+  }
+  if(e.ctrlKey && e.key.toLowerCase()==='v' && gvKeys.includes('g')){
+    document.getElementById('gvAdmin').style.display='block';
+    gvKeys=[];
+  }
+});
+
+function gvLogin(){
+  const password=document.getElementById('gvPassword').value;
+  if(password==='TheoneandonlyGreenVenom'){
+    document.getElementById('gvLogin').style.display='none';
+    document.getElementById('gvDashboard').style.display='block';
+  }else{
+    document.getElementById('gvMessage').textContent='Wrong password!';
+  }
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>

@@ -89,7 +89,7 @@ function draw(){
  for(let i=0;i<=tiles;i++){ctx.beginPath();ctx.moveTo(i*size,0);ctx.lineTo(i*size,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*size);ctx.lineTo(480,i*size);ctx.stroke()}
  function fruit(p,color,emoji){if(!p)return;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x*size+12,p.y*size+12,9,0,Math.PI*2);ctx.fill();ctx.font='17px Arial';ctx.textAlign='center';ctx.fillText(emoji,p.x*size+12,p.y*size+18)}
  fruit(apple,'#b51f36','🍎');fruit(gem,'#27dfff','💎');
- const skin=skins.find(v=>v.id===equipped)||skins[0];\n snake.forEach((s,i)=>{ctx.fillStyle=i===0?skin.head:skin.body;ctx.beginPath();ctx.roundRect(s.x*size+2,s.y*size+2,size-4,size-4,7);ctx.fill();if(i===0){ctx.fillStyle='#061009';ctx.beginPath();ctx.arc(s.x*size+8,s.y*size+9,2,0,7);ctx.arc(s.x*size+16,s.y*size+9,2,0,7);ctx.fill()}});
+ const skin=skins.find(v=>v.id===equipped)||skins[0]; snake.forEach((s,i)=>{ctx.fillStyle=i===0?skin.head:skin.body;ctx.beginPath();ctx.roundRect(s.x*size+2,s.y*size+2,size-4,size-4,7);ctx.fill();if(i===0){ctx.fillStyle='#061009';ctx.beginPath();ctx.arc(s.x*size+8,s.y*size+9,2,0,7);ctx.arc(s.x*size+16,s.y*size+9,2,0,7);ctx.fill()}});
  if(!running){ctx.fillStyle='#0009';ctx.fillRect(0,0,480,480);ctx.fillStyle='#dffff0';ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.fillText(over?'GAME OVER':paused?'PAUSED':'READY?',240,235)}
 }
 let timer;

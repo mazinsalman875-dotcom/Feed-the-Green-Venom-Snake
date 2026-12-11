@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feed the GreenVenom Snake</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#17351d,#030805 65%);color:#eaffea;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{color:#39ff14;text-shadow:0 0 18px #39ff1480;margin:8px 0;font-size:clamp(27px,5vw,44px)}
+p{color:#b6d6b8;margin:8px 0 18px}.game{max-width:560px;margin:18px auto;background:#0a170d;border:1px solid #276333;border-radius:18px;padding:16px;box-shadow:0 15px 45px #0009}
+.stats{display:flex;justify-content:space-around;color:#c8e8ca;font-weight:bold;margin:5px 0 12px}.stats span b{color:#39ff14}
+canvas{display:block;width:min(100%,480px);height:auto;margin:auto;background:#061009;border:2px solid #285b31;border-radius:10px;touch-action:none}
+button{border:1px solid #3b8846;background:#15391e;color:#eaffea;padding:11px 16px;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px}
+button:hover{background:#24632f}button.main{background:#39ff14;color:#061009;border-color:#39ff14}
+#message{min-height:24px;color:#39ff14;font-weight:bold;margin:12px}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center;margin:12px auto 0}
+.pad button{margin:0;padding:12px 0;font-size:18px}
+.note{font-size:13px;color:#8cac90}.shop{max-width:560px;margin:16px auto;background:#0a170d;border:1px solid #276333;border-radius:18px;padding:16px}.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.skin{background:#102116;border:1px solid #285b31;border-radius:12px;padding:10px}.skin .swatch{height:30px;border-radius:8px;margin-bottom:8px}.skin button{width:100%;margin:7px 0 0;padding:8px 4px}.gem-count{color:#39ff14;font-weight:bold;font-size:18px}
+</style></head>
+<body>
+<h1>🐍 FEED THE GREENVENOM SNAKE</h1>
+<p>Eat apples, grab gems and try not to crash!</p>
+<div class="game">
+<div class="stats"><span>Score: <b id="score">0</b></span><span>Best: <b id="best">0</b></span><span>Level: <b id="level">1</b></span></div>
+<canvas id="game" width="480" height="480"></canvas>
+<div id="message">Press START to play!</div>
+<button class="main" id="start">▶ START GAME</button><button id="pause">Ⅱ PAUSE</button><button id="restart">↻ RESTART</button>
+<div class="pad">
+<span></span><button data-dir="up">▲</button><span></span>
+<button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</div>
+<p class="note">Use arrow keys or WASD. On phones, use the buttons.</p>
+</div>
+<section class="shop">
+ <h2 style="color:#39ff14;margin:4px 0 8px">🛍️ SNAKE SKIN SHOP</h2>
+ <p>Collect 💎 gems during your game, then buy and equip a new snake look!</p>
+ <div class="gem-count">Your gems: <span id="wallet">0</span> 💎</div>
+ <div class="shop-grid" id="shopGrid"></div>
+</section>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const size=24,tiles=20;
+let snake,dir,nextDir,apple,gem,score,level,running,paused,over,tick=0,best=0;
+const skins=[
+ {id:'classic',name:'Classic Venom',cost:0,head:'#75ff45',body:'#29c916',desc:'Starter'},
+ {id:'toxic',name:'Toxic Venom',cost:8,head:'#d5ff00',body:'#8dbb00',desc:'Radioactive'},
+ {id:'ice',name:'Frostbite',cost:15,head:'#b9f7ff',body:'#31c9ed',desc:'Ice cool'},
+ {id:'lava',name:'Lava Fang',cost:25,head:'#ffb13b',body:'#ed4525',desc:'Hot style'},
+ {id:'shadow',name:'Shadow',cost:40,head:'#d18aff',body:'#6925a8',desc:'Dark purple'},
+ {id:'gold',name:'Golden King',cost:60,head:'#fff19a',body:'#d69b13',desc:'Legendary'}
+];
+let wallet=Number(localStorage.getItem('gvGems')||0);
+let owned=JSON.parse(localStorage.getItem('gvOwnedSkins')||'["classic"]');
+let equipped=localStorage.getItem('gvEquippedSkin')||'classic';
+try{best=Number(localStorage.getItem('gvSnakeBest')||0)}catch(e){}
+document.getElementById('best').textContent=best;
+function randomCell(){return {x:Math.floor(Math.random()*tiles),y:Math.floor(Math.random()*tiles)}}
+function freeCell(){let p;do{p=randomCell()}while(snake.some(s=>s.x===p.x&&s.y===p.y)||(apple&&p.x===apple.x&&p.y===apple.y));return p}
+function saveShop(){localStorage.setItem('gvGems',wallet);localStorage.setItem('gvOwnedSkins',JSON.stringify(owned));localStorage.setItem('gvEquippedSkin',equipped);renderShop()}
+function renderShop(){
+ document.getElementById('wallet').textContent=wallet;
+ const grid=document.getElementById('shopGrid');if(!grid)return;grid.innerHTML='';
+ skins.forEach(s=>{
+  const have=owned.includes(s.id),active=equipped===s.id;
+  const card=document.createElement('div');card.className='skin';
+  card.innerHTML=`<div class="swatch" style="background:linear-gradient(90deg,${s.body},${s.head},${s.body});box-shadow:0 0 12px ${s.body}66"></div><b>${s.name}</b><div class="note">${s.desc}</div><div class="note">${s.cost===0?'Free':'💎 '+s.cost+' gems'}</div>`;
+  const btn=document.createElement('button');btn.textContent=active?'✓ Equipped':have?'Equip':wallet>=s.cost?'Buy skin':'Need more gems';
+  btn.disabled=active||(!have&&wallet<s.cost);
+  btn.onclick=()=>{if(!have){wallet-=s.cost;owned.push(s.id)}equipped=s.id;saveShop();draw()};
+  card.appendChild(btn);grid.appendChild(card);
+ });
+}
+function reset(){snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};nextDir=dir;score=0;level=1;apple=freeCell();gem=null;running=false;paused=false;over=false;update();draw();say('Press START to play!')}
+function update(){document.getElementById('score').textContent=score;document.getElementById('level').textContent=level;document.getElementById('best').textContent=best}
+function say(t){document.getElementById('message').textContent=t}
+function change(d){if(d.x!==-dir.x||d.y!==-dir.y)nextDir=d}
+function step(){
+ dir=nextDir;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(head.x<0||head.x>=tiles||head.y<0||head.y>=tiles||snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y)){end();return}
+ snake.unshift(head);
+ if(head.x===apple.x&&head.y===apple.y){score+=10;apple=freeCell();if(score>0&&score%50===0){level++;say('⚡ Level '+level+'! Faster snake!')}if(score%30===0)gem=freeCell();if(score>best){best=score;try{localStorage.setItem('gvSnakeBest',best)}catch(e){}}}
+ else if(gem&&head.x===gem.x&&head.y===gem.y){score+=25;wallet+=1;gem=null;saveShop();say('💎 Gem collected! +1 shop gem and +25 score!')}
+ else snake.pop();
+ update();
+}
+function end(){running=false;over=true;say('Game over! Final score: '+score+' — press RESTART to try again.');}
+function draw(){
+ ctx.fillStyle='#061009';ctx.fillRect(0,0,480,480);
+ ctx.strokeStyle='#102719';ctx.lineWidth=1;
+ for(let i=0;i<=tiles;i++){ctx.beginPath();ctx.moveTo(i*size,0);ctx.lineTo(i*size,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*size);ctx.lineTo(480,i*size);ctx.stroke()}
+ function fruit(p,color,emoji){if(!p)return;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x*size+12,p.y*size+12,9,0,Math.PI*2);ctx.fill();ctx.font='17px Arial';ctx.textAlign='center';ctx.fillText(emoji,p.x*size+12,p.y*size+18)}
+ fruit(apple,'#b51f36','🍎');fruit(gem,'#27dfff','💎');
+ const skin=skins.find(v=>v.id===equipped)||skins[0];\n snake.forEach((s,i)=>{ctx.fillStyle=i===0?skin.head:skin.body;ctx.beginPath();ctx.roundRect(s.x*size+2,s.y*size+2,size-4,size-4,7);ctx.fill();if(i===0){ctx.fillStyle='#061009';ctx.beginPath();ctx.arc(s.x*size+8,s.y*size+9,2,0,7);ctx.arc(s.x*size+16,s.y*size+9,2,0,7);ctx.fill()}});
+ if(!running){ctx.fillStyle='#0009';ctx.fillRect(0,0,480,480);ctx.fillStyle='#dffff0';ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.fillText(over?'GAME OVER':paused?'PAUSED':'READY?',240,235)}
+}
+let timer;
+function loop(){if(!running)return;step();draw();timer=setTimeout(loop,Math.max(65,145-(level-1)*10))}
+function start(){if(over)return;if(paused){paused=false;running=true;say('Keep going!');draw();loop();return}if(!running){running=true;say('Go get those apples!');draw();loop()}}
+function pause(){if(running){running=false;paused=true;clearTimeout(timer);say('Paused — press START to continue.');draw()}}
+document.getElementById('start').onclick=start;document.getElementById('pause').onclick=pause;document.getElementById('restart').onclick=reset;
+const keys={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
+const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+window.addEventListener('keydown',e=>{let k=keys[e.key];if(k){e.preventDefault();change(dirs[k]);if(!running&&!over&&!paused)start()}if(e.key===' '){e.preventDefault();running?pause():start()}});
+document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('click',()=>{change(dirs[b.dataset.dir]);if(!running&&!over&&!paused)start()})});
+let touchStart=null;canvas.addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+canvas.addEventListener('touchend',e=>{if(!touchStart)return;let dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18)change(Math.abs(dx)>Math.abs(dy)?(dx>0?dirs.right:dirs.left):(dy>0?dirs.down:dirs.up));touchStart=null},{passive:true});
+reset();renderShop();
+</script></body></html>

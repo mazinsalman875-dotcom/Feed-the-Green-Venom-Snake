@@ -381,7 +381,12 @@ loadSave();resetGame();renderShop();updateStats();
 </div>
 
 <script>
-let gvKeys=[];
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey && e.altKey && e.key.toLowerCase()==='m'){
+    e.preventDefault();
+    document.getElementById('gvAdmin').style.display='block';
+  }
+});
 document.addEventListener('keydown',function(e){
   if(e.ctrlKey && e.key.toLowerCase()==='g'){
     gvKeys=['g'];

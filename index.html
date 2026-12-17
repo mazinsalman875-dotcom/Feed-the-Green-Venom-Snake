@@ -218,9 +218,13 @@ function move(){
  if(golden&&head.x===golden.x&&head.y===golden.y){
   score+=20;golden=null;goldenClock=0;ate=true;toast('🌟 GOLDEN FOOD! +20 POINTS!');
  }
- if(gem&&head.x===gem.x&&head.y===gem.y){
-  wallet++;gem=null;save();toast('💎 +1 GEM!');
- }
+if(gem&&head.x===gem.x&&head.y===gem.y){
+   wallet++;
+   gem=null;
+   save();
+   toast('💎 +1 GEM!');
+   renderShop();
+}
  if(shieldItem&&head.x===shieldItem.x&&head.y===shieldItem.y){
   shield=true;shieldItem=null;toast('🛡️ Shield collected! One crash protected.');
  }

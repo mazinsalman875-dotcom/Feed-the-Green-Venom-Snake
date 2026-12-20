@@ -403,6 +403,39 @@ document.addEventListener('keydown',function(e){
 });
 
 function gvLogin(){
+  // GREENVENOM MOBILE SWIPE CONTROLS
+const gvGame = document.getElementById('game');
+
+let gvTouchX = 0;
+let gvTouchY = 0;
+
+gvGame.addEventListener('touchstart', function(e) {
+  const touch = e.changedTouches[0];
+  gvTouchX = touch.clientX;
+  gvTouchY = touch.clientY;
+}, { passive: true });
+
+gvGame.addEventListener('touchend', function(e) {
+  const touch = e.changedTouches[0];
+
+  const dx = touch.clientX - gvTouchX;
+  const dy = touch.clientY - gvTouchY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+  let key;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    key = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+  } else {
+    key = dy > 0 ? 'ArrowDown' : 'ArrowUp';
+  }
+
+  document.dispatchEvent(new KeyboardEvent('keydown', {
+    key: key,
+    bubbles: true
+  }));
+}, { passive: true });
   const password=document.getElementById('gvPassword').value;
   if(password==='TheoneandonlyGreenVenom'){
     document.getElementById('gvLogin').style.display='none';

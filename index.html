@@ -1,98 +1,178 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feed the GreenVenom Snake</title>
+
 <style>
-:root{--green:#39ff14;--dark:#050b07;--panel:#0b1710;--line:#245b30;--muted:#9dbba2}
+:root{--green:#39ff14;--dark:#050b07;--panel:#0b1710}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#173c20 0%,#07100a 45%,#020503 100%);color:#efffee;font-family:Arial,sans-serif;text-align:center;padding:22px 14px 40px}
-header{max-width:900px;margin:0 auto 18px}
-.logo{font-size:clamp(28px,6vw,48px);font-weight:1000;letter-spacing:1px;color:var(--green);text-shadow:0 0 12px #39ff1480,0 0 30px #39ff1440;margin:8px 0}
-.subtitle{color:#b5d8ba;margin:0 0 18px}
-.layout{max-width:900px;margin:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:16px;align-items:start}
-.panel{background:linear-gradient(160deg,#102116,#07100a);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 15px 45px #0009,0 0 22px #39ff140b}
+body{
+ margin:0;padding:22px 14px 40px;text-align:center;
+ background:radial-gradient(ellipse at top,#173c20,#07100a 50%,#020503);
+ color:#efffee;font-family:Arial,sans-serif
+}
+header{margin:0 auto 18px}
+.logo{font-size:clamp(26px,6vw,46px);font-weight:1000;color:var(--green);text-shadow:0 0 15px #39ff1480}
+.admin-letter{cursor:pointer}
+.subtitle{color:#b5d8ba}
+.layout{max-width:900px;margin:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:16px}
+.panel{background:linear-gradient(160deg,#102116,#07100a);border:1px solid #245b30;border-radius:18px;padding:15px;box-shadow:0 15px 45px #0009}
 .game-panel{grid-row:span 2}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .stat{background:#061009;border:1px solid #1e4827;border-radius:11px;padding:9px 4px;color:#b8d7bd;font-size:13px}
 .stat strong{display:block;color:var(--green);font-size:21px;margin-top:3px}
-canvas{display:block;width:min(100%,520px);height:auto;margin:auto;background:#030a05;border:2px solid #2d743a;border-radius:12px;box-shadow:0 0 22px #39ff1420;touch-action:none}
+canvas{display:block;width:min(100%,520px);height:auto;margin:auto;background:#030a05;border:2px solid #2d743a;border-radius:12px;touch-action:none}
 #message{min-height:25px;color:var(--green);font-weight:bold;margin:12px 0 8px}
-button{border:1px solid #398a48;background:#15391e;color:#efffee;padding:10px 13px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px;transition:.15s}
-button:hover{background:#246b31;box-shadow:0 0 12px #39ff1440}
+button{border:1px solid #398a48;background:#15391e;color:#efffee;padding:10px 13px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#246b31}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.main{background:var(--green);color:#041006;border-color:var(--green)}
-.controls{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin:12px auto 0}
+button.main{background:var(--green);color:#041006}
+.controls{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin:12px auto}
 .controls button{margin:0;padding:11px 0;font-size:18px}
-.note{font-size:12px;color:var(--muted);line-height:1.5}
-h2{font-size:19px;color:var(--green);margin:3px 0 12px}
+.note{font-size:12px;color:#9dbba2;line-height:1.5}
+h2{font-size:19px;color:var(--green)}
 .shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .skin{background:#09150d;border:1px solid #245b30;border-radius:12px;padding:10px;font-size:13px}
-.swatch{height:23px;border-radius:7px;margin-bottom:7px;box-shadow:0 0 12px #39ff1440}
+.swatch{height:23px;border-radius:7px;margin-bottom:7px}
 .skin button{width:100%;margin:8px 0 0;padding:8px 3px;font-size:12px}
-.gems{color:#55eaff;font-weight:bold;font-size:17px;margin-bottom:10px}
+.gems{color:#55eaff;font-weight:bold;font-size:17px}
 .help{text-align:left;color:#c2ddc6;font-size:13px;line-height:1.7}
 .help b{color:var(--green)}
 #toast{color:#ffe783;min-height:20px;font-size:13px}
-@media(max-width:700px){.layout{grid-template-columns:1fr}.game-panel{grid-row:auto}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* NEW ADMIN PANEL */
+#gvAdmin{
+ display:none;position:fixed;inset:0;z-index:99999;
+ background:#020b05;color:#39ff14;padding:20px;
+ overflow:auto;font-family:Arial,sans-serif
+}
+#gvAdmin input{
+ display:block;width:min(100%,350px);margin:10px auto;
+ padding:12px;border:2px solid #39ff14;border-radius:8px;
+ background:#061407;color:white;font-size:15px
+}
+.gvCard{
+ border:1px solid #39ff14;border-radius:12px;
+ padding:16px;margin:15px auto;max-width:420px
+}
+.gvQuestion{color:#efffee;font-weight:bold;margin-top:18px}
+#gvAdmin button{background:#39ff14;color:#001500}
+#gvAdmin .admin-close{background:#333;color:white}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .game-panel{grid-row:auto}
+ .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
+
 <body>
 <header>
-  <div class="logo">🐍 FEED THE GREENVENOM SNAKE</div>
-  <p class="subtitle">Eat. Grow. Survive. Become the legend.</p>
+ <div class="logo">
+  🐍 FEED THE <span class="admin-letter" id="adminLetter">G</span>REENVENOM SNAKE
+ </div>
+ <p class="subtitle">Eat. Grow. Survive. Become the legend.</p>
 </header>
 
 <main class="layout">
+
 <section class="panel game-panel">
-  <div class="stats">
-    <div class="stat">SCORE<strong id="score">0</strong></div>
-    <div class="stat">BEST<strong id="best">0</strong></div>
-    <div class="stat">LEVEL<strong id="level">1</strong></div>
-  </div>
-  <canvas id="game" width="480" height="480" aria-label="Snake game board"></canvas>
-  <div id="message">Press START GAME to play!</div>
-  <div>
-    <button class="main" id="start">▶ START GAME</button>
-    <button id="pause">Ⅱ PAUSE</button>
-    <button id="restart">↻ RESTART</button>
-  </div>
-  <div class="controls">
-    <span></span><button data-dir="up">▲</button><span></span>
-    <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
-  </div>
-  <p class="note">Move: Arrow keys / WASD · Pause: Space · Restart: R · Fullscreen: F</p>
-  <div id="toast"></div>
+ <div class="stats">
+  <div class="stat">SCORE<strong id="score">0</strong></div>
+  <div class="stat">BEST<strong id="best">0</strong></div>
+  <div class="stat">LEVEL<strong id="level">1</strong></div>
+ </div>
+
+ <canvas id="game" width="480" height="480"></canvas>
+ <div id="message">Press START GAME to play!</div>
+
+ <button class="main" id="start">▶ START GAME</button>
+ <button id="pause">Ⅱ PAUSE</button>
+ <button id="restart">↻ RESTART</button>
+ <button id="fullscreen">⛶ FULLSCREEN</button>
+
+ <div class="controls">
+  <span></span><button data-dir="up">▲</button><span></span>
+  <button data-dir="left">◀</button>
+  <button data-dir="down">▼</button>
+  <button data-dir="right">▶</button>
+ </div>
+
+ <p class="note">Move: Arrow keys / WASD / Swipe</p>
+ <p class="note">Pause: Space · Restart: R · Fullscreen: F</p>
+ <div id="toast"></div>
 </section>
 
 <section class="panel">
-  <h2>💎 GEM WALLET</h2>
-  <div class="gems">Your gems: <span id="wallet">0</span> 💎</div>
-  <p class="note">Collect gems during a run and spend them on snake skins.</p>
+ <h2>💎 GEM WALLET</h2>
+ <div class="gems">Your gems: <span id="wallet">0</span> 💎</div>
+ <p class="note">Collect gems during a run and spend them on snake skins.</p>
 </section>
 
 <section class="panel">
-  <h2>🛍️ SNAKE SKIN SHOP</h2>
-  <div class="shop-grid" id="shopGrid"></div>
+ <h2>🛍️ SNAKE SKIN SHOP</h2>
+ <div class="shop-grid" id="shopGrid"></div>
 </section>
 
 <section class="panel">
-  <h2>🎮 HOW TO PLAY</h2>
-  <div class="help">
-    <b>🍎 Normal foods:</b> Different foods give different points.<br>
-    <b>🌟 Golden food:</b> Worth 20 bonus points and stays briefly.<br>
-    <b>💎 Gems:</b> Collect them to unlock skins.<br>
-    <b>🛡️ Shield:</b> A shield can save you from one crash.<br>
-    <b>⚡ Levels:</b> Your snake gets faster as your score grows.
-  </div>
+ <h2>🎮 HOW TO PLAY</h2>
+ <div class="help">
+  <b>🍎 Normal foods:</b> Different foods give different points.<br>
+  <b>🌟 Golden food:</b> Worth 20 bonus points.<br>
+  <b>💎 Gems:</b> Collect them to unlock skins.<br>
+  <b>🛡️ Shield:</b> Protects you from one crash.<br>
+  <b>⚡ Levels:</b> Your snake gets faster as your score grows.
+ </div>
 </section>
 </main>
+
+<!-- NEW QUESTION-BASED ADMIN PANEL -->
+<div id="gvAdmin">
+ <h1>🐍 GREENVENOM ADMIN</h1>
+
+ <div id="gvLogin" class="gvCard">
+  <h2>Admin Verification</h2>
+  <p>Answer all three questions to enter.</p>
+
+  <div class="gvQuestion">1. Who is GreenVenom?</div>
+  <input id="gvAnswer1" placeholder="Your answer">
+
+  <div class="gvQuestion">2. How did the person behind GreenVenom get his name?</div>
+  <input id="gvAnswer2" placeholder="Your answer">
+
+  <div class="gvQuestion">3. What was the first special feature added to the game?</div>
+  <input id="gvAnswer3" placeholder="Your answer">
+
+  <button id="gvVerify">VERIFY ANSWERS</button>
+  <p id="gvMessage"></p>
+ </div>
+
+ <div id="gvDashboard" style="display:none">
+  <h2>Welcome, GreenVenom!</h2>
+
+  <div class="gvCard">
+   <h3>🎮 Game Controls</h3>
+   <button id="adminResetScore">Reset Score</button>
+   <button id="adminRestart">Restart Game</button>
+  </div>
+
+  <div class="gvCard">
+   <h3>💎 Gem Controls</h3>
+   <button id="admin100">Give 100 Gems</button>
+   <button id="admin1000">Give 1000 Gems</button>
+  </div>
+
+  <button class="admin-close" id="gvClose">CLOSE PANEL</button>
+ </div>
+</div>
 
 <script>
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
-const SIZE=24, TILES=20;
+const SIZE=24,TILES=20;
 const $=id=>document.getElementById(id);
 
 const foodTypes=[
@@ -103,6 +183,7 @@ const foodTypes=[
  {name:'Grapes',emoji:'🍇',points:5,weight:5},
  {name:'Watermelon',emoji:'🍉',points:10,weight:2}
 ];
+
 const skins=[
  {id:'classic',name:'Classic Venom',cost:0,head:'#75ff45',body:'#29c916'},
  {id:'toxic',name:'Toxic Venom',cost:8,head:'#e2ff00',body:'#8dbb00'},
@@ -113,9 +194,11 @@ const skins=[
 ];
 
 let snake,dir,nextDir,foods,gem,golden,shieldItem,shield;
-let score=0,level=1,best=0,wallet=0,owned=['classic'],equipped='classic';
-let running=false,paused=false,over=false,timer=null,toastTimer=null;
-let goldenClock=0,shieldClock=0,lastTime=0,accumulator=0;
+let score=0,level=1,best=0,wallet=0;
+let owned=['classic'],equipped='classic';
+let running=false,paused=false,over=false;
+let goldenClock=0,lastTime=0,accumulator=0;
+let toastTimer;
 
 function loadSave(){
  try{
@@ -124,10 +207,13 @@ function loadSave(){
   owned=JSON.parse(localStorage.getItem('gvOwnedSkins')||'["classic"]');
   equipped=localStorage.getItem('gvEquippedSkin')||'classic';
   if(!Array.isArray(owned))owned=['classic'];
- }catch(e){best=0;wallet=0;owned=['classic'];equipped='classic'}
+ }catch(e){
+  best=0;wallet=0;owned=['classic'];equipped='classic';
+ }
  if(!owned.includes('classic'))owned.push('classic');
  if(!skins.some(s=>s.id===equipped)||!owned.includes(equipped))equipped='classic';
 }
+
 function save(){
  try{
   localStorage.setItem('gvSnakeBest',String(best));
@@ -136,14 +222,26 @@ function save(){
   localStorage.setItem('gvEquippedSkin',equipped);
  }catch(e){}
 }
+
 function say(message){$('message').textContent=message}
-function toast(message){$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
-function updateStats(){
- $('score').textContent=score;$('best').textContent=best;$('level').textContent=level;$('wallet').textContent=wallet;
+
+function toast(message){
+ $('toast').textContent=message;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('toast').textContent='',2200);
 }
+
+function updateStats(){
+ $('score').textContent=score;
+ $('best').textContent=best;
+ $('level').textContent=level;
+ $('wallet').textContent=wallet;
+}
+
 function randomCell(){
  return {x:Math.floor(Math.random()*TILES),y:Math.floor(Math.random()*TILES)};
 }
+
 function occupied(p){
  return snake.some(s=>s.x===p.x&&s.y===p.y)||
  foods.some(f=>f.x===p.x&&f.y===p.y)||
@@ -151,302 +249,373 @@ function occupied(p){
  (golden&&golden.x===p.x&&golden.y===p.y)||
  (shieldItem&&shieldItem.x===p.x&&shieldItem.y===p.y);
 }
+
 function freeCell(){
- let p;let tries=0;
+ let p,tries=0;
  do{p=randomCell();tries++}while(occupied(p)&&tries<500);
  return p;
 }
+
 function chooseFood(){
  const total=foodTypes.reduce((n,f)=>n+f.weight,0);
  let r=Math.random()*total;
- for(const f of foodTypes){r-=f.weight;if(r<=0)return f}
+ for(const f of foodTypes){
+  r-=f.weight;
+  if(r<=0)return f;
+ }
  return foodTypes[0];
 }
-function makeFood(){
- return {...freeCell(),...chooseFood()};
-}
+
+function makeFood(){return {...freeCell(),...chooseFood()};}
+
 function spawnGolden(){
- if(!golden){golden={...freeCell(),emoji:'🌟',points:20};goldenClock=8000;toast('🌟 Golden food appeared! Grab it for 20 points!')}
+ if(!golden){
+  golden={...freeCell(),emoji:'🌟',points:20};
+  goldenClock=8000;
+  toast('🌟 Golden food appeared!');
+ }
 }
+
 function resetGame(){
- clearInterval(timer);
  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
  dir={x:1,y:0};nextDir={x:1,y:0};
- foods=[];for(let i=0;i<3;i++)foods.push(makeFood());
+ foods=[];
+ for(let i=0;i<3;i++)foods.push(makeFood());
  gem=null;golden=null;shieldItem=null;shield=false;
- score=0;level=1;running=false;paused=false;over=false;
- goldenClock=0;shieldClock=0;accumulator=0;
+ score=0;level=1;
+ running=false;paused=false;over=false;
+ goldenClock=0;accumulator=0;
  updateStats();say('Press START GAME to play!');draw();
 }
+
 function startGame(){
  if(over)resetGame();
- if(!running){running=true;paused=false;say('Good luck, GreenVenom! 💚');lastTime=performance.now();requestAnimationFrame(loop)}
+ if(!running){
+  running=true;paused=false;
+  say('Good luck, GreenVenom! 💚');
+  lastTime=performance.now();
+  requestAnimationFrame(loop);
+ }
 }
+
 function pauseGame(){
  if(!running||over)return;
  paused=!paused;
- say(paused?'Game paused. Press SPACE or PAUSE to continue.':'Back in the game! 💚');
- if(!paused){lastTime=performance.now();requestAnimationFrame(loop)}
+ say(paused?'Game paused.':'Back in the game! 💚');
+ if(!paused){
+  lastTime=performance.now();
+  requestAnimationFrame(loop);
+ }
 }
+
 function endGame(){
- running=false;over=true;clearInterval(timer);
+ running=false;over=true;
  say('GAME OVER! Final score: '+score+' — press RESTART to try again.');
  draw();
 }
+
 function setDirection(name){
- const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
- const d=map[name];if(!d)return;
+ const map={
+  up:{x:0,y:-1},down:{x:0,y:1},
+  left:{x:-1,y:0},right:{x:1,y:0}
+ };
+ const d=map[name];
+ if(!d)return;
  if(d.x===-dir.x&&d.y===-dir.y)return;
  nextDir=d;
 }
+
 function move(){
  dir=nextDir;
  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  const wall=head.x<0||head.x>=TILES||head.y<0||head.y>=TILES;
  const hits=snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y);
+
  if(wall||hits){
-  if(shield){shield=false;say('🛡️ Shield saved you!');toast('Shield used!')}
-  else{endGame();return}
+  if(shield){
+   shield=false;
+   say('🛡️ Shield saved you!');
+   toast('Shield used!');
+   resetGame();
+   startGame();
+   return;
+  }else{
+   endGame();
+   return;
+  }
  }
+
  snake.unshift(head);
  let ate=false;
+
  const fi=foods.findIndex(f=>f.x===head.x&&f.y===head.y);
  if(fi!==-1){
-  const food=foods[fi];score+=food.points;foods.splice(fi,1);ate=true;
+  const food=foods[fi];
+  score+=food.points;
+  foods.splice(fi,1);
+  ate=true;
   toast(food.emoji+' '+food.name+' +'+food.points);
  }
+
  if(golden&&head.x===golden.x&&head.y===golden.y){
-  score+=20;golden=null;goldenClock=0;ate=true;toast('🌟 GOLDEN FOOD! +20 POINTS!');
+  score+=20;golden=null;goldenClock=0;ate=true;
+  toast('🌟 GOLDEN FOOD! +20 POINTS!');
  }
-if(gem&&head.x===gem.x&&head.y===gem.y){
-   wallet++;
-   gem=null;
-   save();
-   toast('💎 +1 GEM!');
-   renderShop();
-}
+
+ if(gem&&head.x===gem.x&&head.y===gem.y){
+  wallet++;gem=null;save();toast('💎 +1 GEM!');
+  renderShop();
+ }
+
  if(shieldItem&&head.x===shieldItem.x&&head.y===shieldItem.y){
-  shield=true;shieldItem=null;toast('🛡️ Shield collected! One crash protected.');
+  shield=true;shieldItem=null;
+  toast('🛡️ Shield collected!');
  }
+
  if(!ate)snake.pop();
+
  if(foods.length<3&&Math.random()<.55)foods.push(makeFood());
  if(score>0&&score%10===0&&!gem&&Math.random()<.18)gem=freeCell();
  if(!shieldItem&&!shield&&Math.random()<.012)shieldItem=freeCell();
  if(!golden&&Math.random()<.006)spawnGolden();
+
  const newLevel=Math.floor(score/10)+1;
- if(newLevel>level){level=newLevel;toast('⚡ LEVEL '+level+'! Snake is faster!')}
- if(score>best){best=score;save()}
+ if(newLevel>level){
+  level=newLevel;
+  toast('⚡ LEVEL '+level+'!');
+ }
+
+ if(score>best){best=score;save();}
  updateStats();
 }
+
 function drawGrid(){
- ctx.strokeStyle='rgba(57,255,20,.075)';ctx.lineWidth=1;
+ ctx.strokeStyle='rgba(57,255,20,.075)';
+ ctx.lineWidth=1;
  for(let i=0;i<=TILES;i++){
   ctx.beginPath();ctx.moveTo(i*SIZE,0);ctx.lineTo(i*SIZE,480);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,i*SIZE);ctx.lineTo(480,i*SIZE);ctx.stroke();
  }
 }
+
 function draw(){
  ctx.clearRect(0,0,480,480);
- ctx.fillStyle='#030a05';ctx.fillRect(0,0,480,480);drawGrid();
- for(const f of foods){ctx.font='20px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.emoji,f.x*SIZE+12,f.y*SIZE+12)}
- if(golden){ctx.font='22px Arial';ctx.fillText('🌟',golden.x*SIZE+12,golden.y*SIZE+12)}
- if(gem){ctx.font='21px Arial';ctx.fillText('💎',gem.x*SIZE+12,gem.y*SIZE+12)}
- if(shieldItem){ctx.font='21px Arial';ctx.fillText('🛡️',shieldItem.x*SIZE+12,shieldItem.y*SIZE+12)}
+ ctx.fillStyle='#030a05';ctx.fillRect(0,0,480,480);
+ drawGrid();
+
+ for(const f of foods){
+  ctx.font='20px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(f.emoji,f.x*SIZE+12,f.y*SIZE+12);
+ }
+
+ if(golden){ctx.font='22px Arial';ctx.fillText('🌟',golden.x*SIZE+12,golden.y*SIZE+12);}
+ if(gem){ctx.font='21px Arial';ctx.fillText('💎',gem.x*SIZE+12,gem.y*SIZE+12);}
+ if(shieldItem){ctx.font='21px Arial';ctx.fillText('🛡️',shieldItem.x*SIZE+12,shieldItem.y*SIZE+12);}
+
  const skin=skins.find(s=>s.id===equipped)||skins[0];
+
  snake.forEach((p,i)=>{
   const x=p.x*SIZE+2,y=p.y*SIZE+2;
   ctx.fillStyle=i===0?skin.head:skin.body;
-  ctx.shadowColor=i===0?skin.head:skin.body;ctx.shadowBlur=i===0?14:7;
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.shadowBlur=i===0?14:7;
   ctx.beginPath();ctx.roundRect(x,y,SIZE-4,SIZE-4,7);ctx.fill();
   ctx.shadowBlur=0;
+
   if(i===0){
    ctx.fillStyle='#061006';
    const eyeX=dir.x===1?x+16:dir.x===-1?x+5:x+7;
    const eyeY=dir.y===1?y+16:dir.y===-1?y+5:y+6;
-   ctx.beginPath();ctx.arc(eyeX,eyeY,2,0,Math.PI*2);ctx.arc(eyeX+(dir.x===0?7:0),eyeY+(dir.y===0?7:0),2,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();
+   ctx.arc(eyeX,eyeY,2,0,Math.PI*2);
+   ctx.arc(eyeX+(dir.x===0?7:0),eyeY+(dir.y===0?7:0),2,0,Math.PI*2);
+   ctx.fill();
   }
  });
- if(shield){ctx.strokeStyle='#5deaff';ctx.lineWidth=2;ctx.shadowColor='#5deaff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(snake[0].x*SIZE+12,snake[0].y*SIZE+12,15,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
-}
-function loop(now){
- if(!running||paused||over)return;
- const dt=Math.min(now-lastTime,100);lastTime=now;accumulator+=dt;
- const step=Math.max(65,145-(level-1)*9);
- while(accumulator>=step){move();accumulator-=step;if(!running)return}
- draw();requestAnimationFrame(loop);
-}
-function renderShop(){
- const grid=$('shopGrid');grid.innerHTML='';
- for(const s of skins){
-  const have=owned.includes(s.id),active=equipped===s.id;
-  const card=document.createElement('div');card.className='skin';
-  const swatch=document.createElement('div');swatch.className='swatch';swatch.style.background=`linear-gradient(90deg,${s.body},${s.head},${s.body})`;
-  const name=document.createElement('b');name.textContent=s.name;
-  const cost=document.createElement('div');cost.className='note';cost.textContent=s.cost===0?'Free':'💎 '+s.cost+' gems';
-  const btn=document.createElement('button');btn.textContent=active?'✓ Equipped':have?'Equip':wallet>=s.cost?'Buy skin':'Need more gems';
-  btn.disabled=active||(!have&&wallet<s.cost);
-  btn.onclick=()=>{
-   if(!have){wallet-=s.cost;owned.push(s.id)}
-   equipped=s.id;save();renderShop();updateStats();draw();
-  };
-  card.append(swatch,name,cost,btn);grid.appendChild(card);
+
+ if(shield){
+  ctx.strokeStyle='#5deaff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(snake[0].x*SIZE+12,snake[0].y*SIZE+12,15,0,Math.PI*2);ctx.stroke();
  }
 }
+
+function loop(now){
+ if(!running||paused||over)return;
+
+ const dt=Math.min(now-lastTime,100);
+ lastTime=now;
+ accumulator+=dt;
+
+ if(golden){
+  goldenClock-=dt;
+  if(goldenClock<=0){
+   golden=null;goldenClock=0;
+   toast('Golden food disappeared!');
+  }
+ }
+
+ const step=Math.max(65,145-(level-1)*9);
+ while(accumulator>=step){
+  move();
+  accumulator-=step;
+  if(!running)return;
+ }
+ draw();
+ requestAnimationFrame(loop);
+}
+
+function renderShop(){
+ const grid=$('shopGrid');
+ grid.innerHTML='';
+
+ for(const s of skins){
+  const have=owned.includes(s.id);
+  const active=equipped===s.id;
+  const card=document.createElement('div');
+  card.className='skin';
+
+  const swatch=document.createElement('div');
+  swatch.className='swatch';
+  swatch.style.background=`linear-gradient(90deg,${s.body},${s.head},${s.body})`;
+
+  const name=document.createElement('b');
+  name.textContent=s.name;
+
+  const cost=document.createElement('div');
+  cost.className='note';
+  cost.textContent=s.cost===0?'Free':'💎 '+s.cost+' gems';
+
+  const btn=document.createElement('button');
+  btn.textContent=active?'✓ Equipped':have?'Equip':wallet>=s.cost?'Buy skin':'Need more gems';
+  btn.disabled=active||(!have&&wallet<s.cost);
+
+  btn.onclick=()=>{
+   if(!have){
+    wallet-=s.cost;
+    owned.push(s.id);
+   }
+   equipped=s.id;
+   save();renderShop();updateStats();draw();
+  };
+
+  card.append(swatch,name,cost,btn);
+  grid.appendChild(card);
+ }
+}
+
+/* GAME BUTTONS */
 $('start').addEventListener('click',startGame);
 $('pause').addEventListener('click',pauseGame);
-$('restart').addEventListener('click',()=>{resetGame();startGame()});
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDirection(b.dataset.dir)));
+$('restart').addEventListener('click',()=>{resetGame();startGame();});
+
+document.querySelectorAll('[data-dir]').forEach(b=>{
+ b.addEventListener('click',()=>setDirection(b.dataset.dir));
+});
+
+/* KEYBOARD CONTROLS */
 document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+
  if(k==='arrowup'||k==='w')setDirection('up');
  if(k==='arrowdown'||k==='s')setDirection('down');
  if(k==='arrowleft'||k==='a')setDirection('left');
  if(k==='arrowright'||k==='d')setDirection('right');
- if(k===' '){if(!running&&!over)startGame();else pauseGame()}
- if(k==='r'){resetGame();startGame()}
- if(k==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
-});
-loadSave();resetGame();renderShop();updateStats();
-</script>
-  
-</script>
 
-<!-- GREENVENOM SECRET ADMIN PANEL -->
-<style>
-#gvAdmin{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:99999;
-  background:#020b05;
-  color:#39ff14;
-  font-family:Arial,sans-serif;
-  padding:25px;
-  overflow:auto;
-  text-align:center;
-}
-#gvAdmin button{
-  background:#39ff14;
-  color:#001500;
-  border:0;
-  border-radius:8px;
-  padding:12px 18px;
-  margin:8px;
-  font-weight:bold;
-  cursor:pointer;
-}
-#gvAdmin input{
-  padding:12px;
-  border:2px solid #39ff14;
-  border-radius:8px;
-  background:#061407;
-  color:white;
-}
-.gvCard{
-  border:1px solid #39ff14;
-  border-radius:12px;
-  padding:18px;
-  margin:15px auto;
-  max-width:400px;
-}
-</style>
-
-<div id="gvAdmin">
-  <h1>🐍 GREENVENOM ADMIN</h1>
-  <div id="gvLogin">
-    <h2>Admin Login</h2>
-    <input id="gvPassword" type="password" placeholder="Admin password">
-    <br>
-    <button onclick="gvLogin()">LOGIN</button>
-    <p id="gvMessage"></p>
-  </div>
-
-  <div id="gvDashboard" style="display:none">
-    <h2>Welcome, GreenVenom!</h2>
-
-    <div class="gvCard">
-      <h3>Game Controls</h3>
-      <button onclick="score=0;updateStats()">Reset Score</button>
-      <button onclick="resetGame();startGame()">Restart Game</button>
-    </div>
-
-    <div class="gvCard">
-      <h3>Gem Controls</h3>
-      <button onclick="wallet+=100;save();updateStats()">Give 100 Gems</button>
-      <button onclick="wallet+=1000;save();updateStats()">Give 1000 Gems</button>
-    </div>
-
-    <div class="gvCard">
-      <h3>Admin</h3>
-      <button onclick="document.getElementById('gvAdmin').style.display='none'">CLOSE PANEL</button>
-    </div>
-  </div>
-</div>
-
-<script>
-document.addEventListener('keydown',function(e){
-  if(e.ctrlKey && e.altKey && e.key.toLowerCase()==='m'){
-    e.preventDefault();
-    document.getElementById('gvAdmin').style.display='block';
-  }
-});
-document.addEventListener('keydown',function(e){
-  if(e.ctrlKey && e.key.toLowerCase()==='g'){
-    gvKeys=['g'];
-    return;
-  }
-  if(e.ctrlKey && e.key.toLowerCase()==='v' && gvKeys.includes('g')){
-    document.getElementById('gvAdmin').style.display='block';
-    gvKeys=[];
-  }
+ if(k===' '){
+  if(!running&&!over)startGame();
+  else pauseGame();
+ }
+ if(k==='r'){resetGame();startGame();}
+ if(k==='f')toggleFullscreen();
 });
 
-function gvLogin(){
-  // GREENVENOM MOBILE SWIPE CONTROLS
-const gvGame = document.getElementById('game');
+/* MOBILE SWIPE CONTROLS */
+let touchStartX=0,touchStartY=0;
 
-let gvTouchX = 0;
-let gvTouchY = 0;
+canvas.addEventListener('pointerdown',e=>{
+ touchStartX=e.clientX;
+ touchStartY=e.clientY;
+});
 
-gvGame.addEventListener('touchstart', function(e) {
-  const touch = e.changedTouches[0];
-  gvTouchX = touch.clientX;
-  gvTouchY = touch.clientY;
-}, { passive: true });
+canvas.addEventListener('pointerup',e=>{
+ const dx=e.clientX-touchStartX;
+ const dy=e.clientY-touchStartY;
 
-gvGame.addEventListener('touchend', function(e) {
-  const touch = e.changedTouches[0];
+ if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
 
-  const dx = touch.clientX - gvTouchX;
-  const dy = touch.clientY - gvTouchY;
+ if(Math.abs(dx)>Math.abs(dy)){
+  setDirection(dx>0?'right':'left');
+ }else{
+  setDirection(dy>0?'down':'up');
+ }
+});
 
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
-
-  let key;
-
-  if (Math.abs(dx) > Math.abs(dy)) {
-    key = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
-  } else {
-    key = dy > 0 ? 'ArrowDown' : 'ArrowUp';
-  }
-
-  document.dispatchEvent(new KeyboardEvent('keydown', {
-    key: key,
-    bubbles: true
-  }));
-}, { passive: true });
-  const password=document.getElementById('gvPassword').value;
-  if(password==='TheoneandonlyGreenVenom'){
-    document.getElementById('gvLogin').style.display='none';
-    document.getElementById('gvDashboard').style.display='block';
-  }else{
-    document.getElementById('gvMessage').textContent='Wrong password!';
-  }
+/* FULLSCREEN */
+function toggleFullscreen(){
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is not supported here.'));
+ }else{
+  document.exitFullscreen?.();
+ }
 }
-</script>
-</body>
-</html>
+$('fullscreen').addEventListener('click',toggleFullscreen);
 
+/* NEW ADMIN PANEL */
+$('adminLetter').addEventListener('click',()=>{
+ $('gvAdmin').style.display='block';
+ $('gvLogin').style.display='block';
+ $('gvDashboard').style.display='none';
+ $('gvMessage').textContent='';
+});
+
+function cleanAnswer(value){
+ return value.trim().toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ');
+}
+
+$('gvVerify').addEventListener('click',()=>{
+ const a1=cleanAnswer($('gvAnswer1').value);
+ const a2=cleanAnswer($('gvAnswer2').value);
+ const a3=cleanAnswer($('gvAnswer3').value);
+
+ const correct1=a1==='mazin';
+ const correct2=a2==='he was looking for a cool among us name';
+ const correct3=a3==='shortcuts';
+
+ if(correct1&&correct2&&correct3){
+  $('gvLogin').style.display='none';
+  $('gvDashboard').style.display='block';
+  $('gvMessage').textContent='';
+ }else{
+  $('gvMessage').textContent='❌ Some answers are incorrect. Try again!';
+ }
+});
+
+$('gvClose').addEventListener('click',()=>{
+ $('gvAdmin').style.display='none';
+});
+
+$('adminResetScore').addEventListener('click',()=>{
+ score=0;level=1;updateStats();save();toast('Score reset!');
+});
+
+$('adminRestart').addEventListener('click',()=>{
+ resetGame();startGame();
+});
+
+$('admin100').addEventListener('click',()=>{
+ wallet+=100;save();updateStats();renderShop();
+});
+
+$('admin1000').addEventListener('click',()=>{
+ wallet+=1000;save();updateStats();renderShop();
+});
+
+/* STARTUP */
+loadSave();
+resetGame();
+renderShop();
+updateStats();
+</script>
 </body>
 </html>
